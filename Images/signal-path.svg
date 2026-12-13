@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 326" width="1100" height="326" font-family="Segoe UI,Arial,sans-serif"><rect width="1100" height="326" fill="#f4f8fa"/>
+<rect x="37" y="96" width="232" height="114" rx="4" fill="white" stroke="#126965" stroke-width="2"/>
+<text x="153" y="143" font-size="23" fill="#14354b" text-anchor="middle">ADC task</text>
+<text x="153" y="178" font-size="19" fill="#08716b" text-anchor="middle">10 ms period</text>
+<path d="M269 153h29l-9 -7m9 7l-9 7" stroke="#126965" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="300" y="96" width="232" height="114" rx="4" fill="white" stroke="#126965" stroke-width="2"/>
+<text x="416" y="143" font-size="23" fill="#14354b" text-anchor="middle">Sample FIFO</text>
+<text x="416" y="178" font-size="19" fill="#08716b" text-anchor="middle">8 entries</text>
+<path d="M532 153h29l-9 -7m9 7l-9 7" stroke="#126965" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="563" y="96" width="232" height="114" rx="4" fill="white" stroke="#126965" stroke-width="2"/>
+<text x="679" y="143" font-size="23" fill="#14354b" text-anchor="middle">Mean task</text>
+<text x="679" y="178" font-size="19" fill="#08716b" text-anchor="middle">10 samples</text>
+<path d="M795 153h29l-9 -7m9 7l-9 7" stroke="#126965" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="826" y="96" width="232" height="114" rx="4" fill="white" stroke="#126965" stroke-width="2"/>
+<text x="942" y="143" font-size="23" fill="#14354b" text-anchor="middle">UART task</text>
+<text x="942" y="178" font-size="19" fill="#08716b" text-anchor="middle">100 ms nominal</text>
+<text x="550" y="278" font-size="19" fill="#14354b" text-anchor="middle">Every 250 ms the supervisor checks progress     •     ≥ 23 samples     /     ≥ 2 means     /     ≥ 2 reports</text>
+</svg>

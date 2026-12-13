@@ -1,42 +1,42 @@
-# SenseRT-STM32 · FreeRTOS analog monitor
+# SenseRT-STM32 · Sensor acquisition and supervision
 
-Four tasks sample an analog signal, calculate averages, report them over UART and supervise task progress.
+A four-task monitor converts the position of a potentiometer into averaged voltage reports and checks whether each processing stage is making progress.
 
-## Hardware and software
+**STM32F103 · FreeRTOS 11.1 · Arm GNU**
 
-STM32F103C8T6, FreeRTOS 11.1.0, a 10 kΩ potentiometer, Arm GNU tools and PowerShell.
+![PA4 receives the filtered potentiometer voltage. PA9 transmits the reports.](Hardware/schematic.svg)
 
-## Working principle
-
-The acquisition task samples every 10 ms. A second task averages ten readings. The reporter transmits the result and a supervisor checks all three progress counters every 250 ms.
-
-## System design
-
-Connect the wiper to PA4 with 100 nF to ground. Read PA9 using 3.3 V UART at 115200 8N1. The [timing notes](Hardware/timing.md) give task priorities and watchdog criteria.
+*PA4 receives the filtered potentiometer voltage. PA9 transmits the reports.*
 
 ## Results
 
-Native tests cover all 4,096 constant ADC inputs, a mixed window, counter rollover and all eight combinations of task health.
+Host tests cover all 4,096 constant ADC codes, a mixed window, counter rollover and all eight combinations of task health. The diagram shows the intended schedule.
 
-![Analog input and serial wiring](Hardware/schematic.svg)
+![Nominal task cadence. The supervisor checks progress counters independently of data flow.](Images/signal-path.svg)
 
-## Project files
+*Nominal task cadence. The supervisor checks progress counters independently of data flow.*
+
+## Key specifications
+
+| Parameter | Design basis |
+|---|---|
+| Acquisition | One sample per 10 ms at nominal 1 ms tick |
+| Average | Ten samples, 90 ms between first and last |
+| Reporting | One result per 100 ms at 115200 baud |
+| Supervision | Every 250 ms, minimum 23 samples, two averages and two reports |
+
+## Working principle
+
+The ADC task feeds a queue. The averaging task sends a rounded millivolt result to the UART task. At 4 MHz the 252-cycle conversion takes about 63 µs. A 13-byte frame at ten bits per byte needs about 1.13 ms. The health task reloads the watchdog only if progress and fault checks pass.
+
+## Engineering files
 
 [Tasks](Firmware/app.c) · [Supervisor](Firmware/monitor.h) · [Kernel license](Firmware/kernel/LICENSE.md) · [BOM](Hardware/bom.csv) · [Build log](Results/build.log)
 
-## How to run
+[Build configuration](Firmware/build.ps1) · [Host tests](Tests/) · [timing notes](Hardware/timing.md)
 
-Host tests use Python 3.12 and GCC or Zig 0.14.1.
+[Reproduction instructions](Docs/reproduce.md) · [Automated checks](.github/workflows/checks.yml)
 
-```powershell
-python Tests/verify.py
-./Firmware/build.ps1
-```
+## Verification and limitations
 
-The script looks for STM32CubeIDE under `C:/ST`. Use Firmware/sense.hex for SWD programming on a compatible target.
-
-## Validation status and limitations
-
-The host exercises arithmetic and health decisions. The 63 µs ADC conversion time is calculated. Actual jitter, queue delays and watchdog reset behavior need target tests.
-
-[Automated checks](.github/workflows/checks.yml) · [Tests](Tests/)
+The ARM build and native tests passed. Conversion and transmission times are calculated. Actual task jitter, queue delays and watchdog resets remain unmeasured.
