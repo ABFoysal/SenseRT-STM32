@@ -3,6 +3,7 @@
 #include "queue.h"
 #include "semphr.h"
 #include "reg.h"
+#include "monitor.h"
 #define KEY REG(0x40003000)
 static QueueHandle_t raw,filtered;
 static SemaphoreHandle_t serial;
@@ -31,15 +32,14 @@ static void sample(void *arg){
 }
 static void process(void *arg){
     (void)arg;
-    int x,sum=0,n=0;
+    int x;
+    Average average={0};
     for(;;){
         if(!xQueueReceive(raw,&x,25)){fault=1;continue;}
-        sum+=x;
-        if(++n==10){
-            int mv=(sum*3300+20475)/40950;
+        int mv=add_sample(&average,(unsigned)x);
+        if(mv>=0){
             if(!xQueueSend(filtered,&mv,0))fault=1;
             else progress[1]++;
-            n=sum=0;
         }
     }
 }
@@ -55,14 +55,13 @@ static void report(void *arg){
 }
 static void supervisor(void *arg){
     (void)arg;
-    unsigned last[3]={0};
+    uint32_t last[3]={0};
     for(;;){
         vTaskDelay(250);
-        for(int i=0;i<3;i++){
-            unsigned now=progress[i];
-            if(now==last[i])fault=1;
-            last[i]=now;
-        }
+        taskENTER_CRITICAL();
+        uint32_t now[3]={progress[0],progress[1],progress[2]};
+        taskEXIT_CRITICAL();
+        if(rate_fault(last,now))fault=1;
         if(fault){logline("FAULT\r\n");halt();}
         KEY=0xaaaa;
     }

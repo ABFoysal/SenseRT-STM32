@@ -9,7 +9,7 @@ Use CoreBoard with a 10 kΩ potentiometer between VDD and GND. Connect the wiper
 |---|---:|---|
 |ADC|4|Every 10 ticks, one conversion into eight-slot FIFO|
 |Mean|3|On each sample, emit rounded mean in mV every ten samples to four-slot FIFO|
-|Health|2|Every 250 ticks, check progress of all stages|
+|Health|2|Every 250 ticks, require 23 samples, two means and two reports|
 |UART|1|On result, send PA4,dddd,mV with CRLF|
 
 ADC clock 4 MHz and 252 conversion cycles imply about 63 µs per sample. A 13-byte line requires 1.13 ms on the wire at nominal baud. The moving input is averaged over nonoverlapping groups spanning 90 ms. Reference assumed 3300 mV. Serial output uses a priority-inheriting mutex shared with fault reporting. Queue overflow, timeout or missed ADC release latches a fault. Stack and allocation hooks halt. Only a healthy supervisor reloads the independent watchdog, nominally 2 s at 40 kHz LSI divided by 64. Timing values are estimates. No measured worst-case execution times.
@@ -21,3 +21,13 @@ Check 0, half-scale and full-scale with a reference meter. Count 100 frames per 
 ## Validation evidence
 
 [Local build log](build.log). This revision has not been tested on physical hardware.
+
+### Watchdog coverage
+
+Every 250 ms the supervisor takes a consistent snapshot of all three progress counters. A window needs at least 23 acquisitions, two completed ten-sample averages and two transmitted reports. The thresholds allow boundary jitter around the nominal 25 acquisitions. A queue fault, missed release or serial failure remains latched even if the rate subsequently recovers.
+
+The native test exercises all 4096 constant ADC codes, a mixed input window, unsigned counter wrap and all eight combinations of slow stages. It does not emulate the scheduler or measure worst-case latency.
+
+## Source checks
+
+Install Python 3.12 or later and a host GCC toolchain or Zig 0.14.1. Run `python verify.py` in this directory. The [GitHub workflow](.github/workflows/checks.yml) runs the same host checks. Hardware verification is separate.
