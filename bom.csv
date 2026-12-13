@@ -1,0 +1,6 @@
+Ref,Part,Pin:net
+U1,CoreBoard MK15,VDD:VDD PA4:AIN PA9:TX GND:GND 5VIN:VIN
+RV1,10k linear pot,1:VDD W:AIN 3:GND
+C1,100 nF ceramic,1:AIN 2:GND
+U2,USB UART 3.3 V,RX:TX GND:GND
+J1,5 V regulated input,+:VIN -:GND
